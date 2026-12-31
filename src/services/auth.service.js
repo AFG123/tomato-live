@@ -53,7 +53,7 @@ async function registerUserWithProfile({
             await client.query(
                 `INSERT INTO customers(user_id, address)
                 VALUES ($1, $2)`,
-                [userId, address]
+                [userId, address] //testing rollback
             );
         }else if(role === 'restaurant'){
             await client.query(
@@ -82,7 +82,25 @@ async function registerUserWithProfile({
     }
 }
 
+async function findUserByEmail(email){
+    const result = await pool.query(
+        `SELECT 
+        u.id,
+        u.email,
+        u.password_hash,
+        r.name AS role
+        FROM users u
+        JOIN roles r ON u.role_id = r.id
+        WHERE u.email = $1`,
+        [email]
+    );
+
+    return result.rows[0] ?? null;
+}
+
+
 export {
     checkEmailExists,
-    registerUserWithProfile
+    registerUserWithProfile,
+    findUserByEmail
 };

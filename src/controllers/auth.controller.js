@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { checkEmailExists, registerUserWithProfile } from "../services/auth.service.js"
+import { checkEmailExists, registerUserWithProfile, findUserByEmail } from "../services/auth.service.js"
 const saltRounds = 12;
 
 async function registerUser(req, res){
@@ -47,6 +47,38 @@ async function registerUser(req, res){
     })
 }
 
+
+async function loginUser(req, res){
+    const { email, password } = req.validatedBody;
+    const user = await findUserByEmail(email);
+    if(!user){
+        return res.status(401).json({
+            success: false,
+            message: "Invalid email or password"
+        });
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+        password,
+        user.password_hash
+    );
+    if(!isPasswordValid){
+        return res.status(401).json({
+            success: false,
+            message: "Invalid credentials"
+        });
+    }
+    return res.status(200).json({
+        success:true,
+        data:{
+            id: user.id,
+            email: user.email,
+            role: user.role
+        }
+    });
+}
+
 export {
-    registerUser
+    registerUser,
+    loginUser
 };

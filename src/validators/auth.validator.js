@@ -29,6 +29,12 @@ const registerSchema = z.discriminatedUnion('role', [
     }).strict()
 ])
 
+const loginSchema = z.object({
+    email: z.string().trim().toLowerCase().email("Invalid Email Address"),
+    password: z.string().min(1, "Password must be at 8 characters")
+}).strict();
+
 export {
-    registerSchema
+    registerSchema,
+    loginSchema
 }
