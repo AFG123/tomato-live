@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import { checkEmailExists, registerUserWithProfile, findUserByEmail } from "../services/auth.service.js"
+import { generateToken } from '../utils/jwt.js'
 const saltRounds = 12;
 
 async function registerUser(req, res){
@@ -54,7 +55,7 @@ async function loginUser(req, res){
     if(!user){
         return res.status(401).json({
             success: false,
-            message: "Invalid email or password"
+            message: "Invalid credentials"
         });
     }
 
@@ -68,17 +69,32 @@ async function loginUser(req, res){
             message: "Invalid credentials"
         });
     }
+
+    const token = generateToken(user);
     return res.status(200).json({
         success:true,
         data:{
             id: user.id,
             email: user.email,
-            role: user.role
+            role: user.role,
+            token:token
         }
     });
 }
 
+
+async function getCurrentUser(req, res){
+    const user = req.user;
+    return res.status(200).json({
+        success: true,
+        user: user
+    });
+
+}
+
+
 export {
     registerUser,
-    loginUser
+    loginUser,
+    getCurrentUser
 };

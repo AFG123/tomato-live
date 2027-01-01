@@ -6,7 +6,7 @@ function generateToken(user){
     const token = jwt.sign(
         //payload
         {
-        user: user.id,
+        userId: user.id,
         role: user.role
         },
         //secret
@@ -19,6 +19,18 @@ function generateToken(user){
     return token;
 }
 
+function verify(token){
+    const secret = process.env.JWT_SECRET;
+    try{
+        //checks the signature and expiration automatically
+        const decoded = jwt.verify(token, secret)
+        return decoded
+    }catch(error){
+        return null
+    }
+}
+
 export {
-    generateToken
+    generateToken,
+    verify
 }
